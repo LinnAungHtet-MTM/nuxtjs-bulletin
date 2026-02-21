@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+body {
+  background:
+    radial-gradient(circle at bottom right, #9aa3b2 0%, transparent 55%),
+    radial-gradient(circle at top left, #2b0f3a 0%, transparent 55%),
+    linear-gradient(135deg, #2b0f3a, #4b1126, #1c2f5a);
+}
+
+.card-bg {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: white;
+  -webkit-box-shadow: 0 0 0px 1000px transparent inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
