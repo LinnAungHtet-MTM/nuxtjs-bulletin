@@ -1,3 +1,5 @@
+import type { RefreshTokenResponse } from "~/types/authType";
+
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig();
 
@@ -41,14 +43,17 @@ export default defineNuxtPlugin(() => {
     async onResponseError({ response, request, options }) {
       if (response.status === 401) {
         try {
-          const refreshRes: any = await $fetch("/auth/refresh", {
-            baseURL: config.public.apiBase,
-            method: "POST",
-            credentials: "include",
-            headers: {
-              "X-CSRF-TOKEN": getCookie("csrf_refresh_token") || "",
+          const refreshRes = await $fetch<RefreshTokenResponse>(
+            "/auth/refresh",
+            {
+              baseURL: config.public.apiBase,
+              method: "POST",
+              credentials: "include",
+              headers: {
+                "X-CSRF-TOKEN": getCookie("csrf_refresh_token") || "",
+              },
             },
-          });
+          );
 
           accessToken.value = refreshRes.access_token;
           tokenCookie.value = refreshRes.access_token;
@@ -57,7 +62,7 @@ export default defineNuxtPlugin(() => {
         } catch {
           accessToken.value = null;
           tokenCookie.value = null;
-          return navigateTo("/");
+          throw response;
         }
       }
     },

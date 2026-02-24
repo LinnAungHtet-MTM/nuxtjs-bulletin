@@ -3,29 +3,49 @@ import dayjs from "dayjs";
 import { useForm } from "vee-validate";
 import { useToast } from "vue-toastification";
 import {
+  resetPasswordSchema,
+  type ResetPasswordForm,
+} from "~/schemas/authSchema";
+import {
+  createPostSchema,
+  PostCsvImportSchema,
+  updatePostSchema,
+  type CreatePostForm,
+  type PostCsvImportForm,
+  type UpdatePostForm,
+} from "~/schemas/postSchema";
+import {
   createUserSchema,
   updateUserSchema,
   type CreateUserForm,
   type UpdateUserForm,
 } from "~/schemas/userSchema";
-import type { CreateUserResponse, UserResponse } from "~/types/authType";
+import type {
+  ApiResponse,
+  CreatePostResponse,
+  CreateUserResponse,
+  PostCSVResponse,
+  PostResponse,
+  UserResponse,
+} from "~/types/authType";
 
 // Create User Form
 export const useCreateUserForm = () => {
-  const { handleSubmit, defineField, errors } = useForm<CreateUserForm>({
-    validationSchema: toTypedSchema(createUserSchema),
-    initialValues: {
-      name: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-      role: "",
-      phone: "",
-      dob: "",
-      address: "",
-      profile: undefined,
-    },
-  });
+  const { handleSubmit, defineField, errors, resetForm } =
+    useForm<CreateUserForm>({
+      validationSchema: toTypedSchema(createUserSchema),
+      initialValues: {
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+        role: "",
+        phone: "",
+        dob: "",
+        address: "",
+        profile: undefined,
+      },
+    });
 
   const fields = {
     name: defineField("name"),
@@ -71,7 +91,7 @@ export const useCreateUserForm = () => {
       });
       toast.success(res.message);
       navigateTo("/users");
-    } catch (err: any) {
+    } catch (err) {
       handleValidationErrors(err, setErrors);
     } finally {
       isLoading.value = false;
@@ -83,6 +103,7 @@ export const useCreateUserForm = () => {
     errors,
     onSubmit,
     isLoading,
+    resetForm,
   };
 };
 
@@ -202,7 +223,7 @@ export const useUpdateUserForm = (
       });
       toast.success(res.message);
       navigateTo("/users");
-    } catch (err: any) {
+    } catch (err) {
       handleValidationErrors(err, setErrors);
     } finally {
       isLoading.value = false;
@@ -229,5 +250,229 @@ export const useUpdateUserForm = (
     processFile,
     removeFile,
     handleReset,
+  };
+};
+
+// Create Post Form
+export const useCreatePostForm = () => {
+  const { handleSubmit, defineField, errors, resetForm } =
+    useForm<CreatePostForm>({
+      validationSchema: toTypedSchema(createPostSchema),
+      initialValues: {
+        title: "",
+        description: "",
+      },
+    });
+
+  const fields = {
+    title: defineField("title"),
+    description: defineField("description"),
+  };
+
+  const toast = useToast();
+  const isLoading = ref(false);
+  const { $api } = useNuxtApp();
+
+  const onSubmit = handleSubmit(async (data, { setErrors }) => {
+    try {
+      isLoading.value = true;
+      const formData = new FormData();
+      formData.append("title", data.title);
+      formData.append("description", data.description);
+
+      const res = await $api<CreatePostResponse>("/api/posts/create", {
+        method: "POST",
+        body: formData,
+      });
+      toast.success(res.message);
+      navigateTo("/posts");
+    } catch (err) {
+      handleValidationErrors(err, setErrors);
+    } finally {
+      isLoading.value = false;
+    }
+  });
+
+  return {
+    fields,
+    errors,
+    onSubmit,
+    isLoading,
+    resetForm,
+  };
+};
+
+// Edit Post Form
+export const useEditPostForm = (postId: Ref<number | undefined>) => {
+  const originalPostData = ref<UpdatePostForm | null>(null);
+  const { handleSubmit, defineField, errors, resetForm, setValues } =
+    useForm<UpdatePostForm>({
+      validationSchema: toTypedSchema(updatePostSchema),
+      initialValues: {
+        title: "",
+        description: "",
+        status: false,
+      },
+    });
+
+  const fetchPostDetail = async (id: number) => {
+    const res = await $api<PostResponse>(`/api/posts/${id}`);
+    const formattedData = {
+      title: res.data.title ?? "",
+      description: res.data.description ?? "",
+      status: !!res.data.status,
+    };
+    originalPostData.value = formattedData;
+    setValues(formattedData);
+  };
+
+  const fields = {
+    title: defineField("title"),
+    description: defineField("description"),
+    status: defineField("status"),
+  };
+
+  const toast = useToast();
+  const isLoading = ref(false);
+  const { $api } = useNuxtApp();
+
+  const handleReset = () => {
+    if (!originalPostData.value) return;
+
+    resetForm({
+      values: originalPostData.value,
+    });
+  };
+
+  const onSubmit = handleSubmit(async (data, { setErrors }) => {
+    try {
+      isLoading.value = true;
+      const formData = new FormData();
+      formData.append("title", data.title);
+      formData.append("description", data.description);
+      formData.append("status", data.status ? "1" : "0");
+
+      const res = await $api<any>(`/api/posts/${postId.value}`, {
+        method: "PUT",
+        body: formData,
+      });
+      toast.success(res.message);
+      navigateTo("/posts");
+    } catch (err) {
+      handleValidationErrors(err, setErrors);
+    } finally {
+      isLoading.value = false;
+    }
+  });
+
+  watch(
+    postId,
+    (id) => {
+      if (id) {
+        fetchPostDetail(id);
+      }
+    },
+    { immediate: true },
+  );
+
+  return {
+    fields,
+    errors,
+    onSubmit,
+    isLoading,
+    handleReset,
+  };
+};
+
+// Post Upload CSV
+export const useUploadPostCsv = () => {
+  const { handleSubmit, defineField, errors, resetForm, setValues } =
+    useForm<PostCsvImportForm>({
+      validationSchema: toTypedSchema(PostCsvImportSchema),
+      initialValues: {
+        file: [] as File[],
+      },
+    });
+
+  const fields = {
+    file: defineField("file"),
+  };
+
+  const toast = useToast();
+  const { $api } = useNuxtApp();
+
+  const onSubmit = handleSubmit(async (data, { setErrors }) => {
+    try {
+      if (!data.file || !data.file.length) return;
+      const formData = new FormData();
+      formData.append("file", data.file[0]);
+
+      const res = await $api<PostCSVResponse>("/api/posts/import", {
+        method: "POST",
+        body: formData,
+      });
+      toast.success(res.message);
+      navigateTo("/posts");
+    } catch (err) {
+      handleValidationErrors(err, setErrors);
+    }
+  });
+
+  return {
+    fields,
+    errors,
+    onSubmit,
+    resetForm,
+  };
+};
+
+// Change Password
+export const useChangePasswordForm = (userId: Ref<number | undefined>) => {
+  const { handleSubmit, defineField, errors, resetForm } =
+    useForm<ResetPasswordForm>({
+      validationSchema: toTypedSchema(resetPasswordSchema),
+      initialValues: {
+        password: "",
+        confirm_password: "",
+      },
+    });
+
+  const fields = {
+    password: defineField("password"),
+    confirm_password: defineField("confirm_password"),
+  };
+
+  const toast = useToast();
+  const { $api } = useNuxtApp();
+  const isLoading = ref(false);
+
+  const onSubmit = handleSubmit(async (data, { setErrors }) => {
+    try {
+      isLoading.value = true;
+      const res = await $api<ApiResponse>(
+        `api/users/${userId.value}/change_password`,
+        {
+          method: "PUT",
+          body: {
+            password: data.password,
+            confirm_password: data.confirm_password,
+          },
+        },
+      );
+      toast.success(res.message);
+      navigateTo("/users");
+    } catch (err) {
+      handleValidationErrors(err, setErrors);
+    } finally {
+      isLoading.value = false;
+    }
+  });
+
+  return {
+    fields,
+    errors,
+    onSubmit,
+    isLoading,
+    resetForm,
   };
 };

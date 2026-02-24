@@ -8,7 +8,7 @@ export const handleValidationErrors = (
 
   const formattedErrors: Record<string, string> = {};
 
-  backendErrors.forEach((e: any) => {
+  backendErrors.forEach((e) => {
     const fieldName = e.loc?.[e.loc.length - 1];
     if (fieldName) {
       formattedErrors[fieldName] = e.msg;

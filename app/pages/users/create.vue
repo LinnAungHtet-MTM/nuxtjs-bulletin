@@ -1,6 +1,11 @@
 <script setup>
+definePageMeta({
+  middleware: "auth",
+  roles: [roles.admin],
+});
 import { ref } from "vue";
 import {
+  ArrowLeft,
   ChevronDown,
   CloudUpload,
   Eye,
@@ -9,10 +14,12 @@ import {
   Save,
   X,
 } from "lucide-vue-next";
+import { roles } from "~/constants/constant";
 const { showPassword, togglePassword } = useTogglePassword();
 const { showConfirmPassword, toggleConfirmPassword } =
   useToggleConfirmPassword();
-const { fields, errors, onSubmit, isLoading } = useCreateUserForm();
+const { fields, errors, onSubmit, isLoading, resetForm } = useCreateUserForm();
+const router = useRouter();
 
 const isDragging = ref(false);
 const imagePreview = ref(null);
@@ -54,6 +61,26 @@ const removeFile = (e) => {
 </script>
 
 <template>
+  <div class="max-w-4xl mx-auto flex justify-end mb-6">
+    <button
+      @click="router.back()"
+      class="group relative flex items-center gap-3 px-4 py-2 rounded-xl cursor-pointer text-white/50 hover:text-white transition-all duration-300 hover:bg-white/5"
+    >
+      <div class="relative overflow-hidden">
+        <ArrowLeft
+          class="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-1"
+        />
+      </div>
+
+      <div class="flex flex-col items-start">
+        <span
+          class="text-[10px] font-black uppercase tracking-[0.3em] leading-none"
+        >
+          Go Back
+        </span>
+      </div>
+    </button>
+  </div>
   <div
     class="max-w-4xl mx-auto bg-white/5 backdrop-blur-sm border border-white/20 rounded-2xl p-10 shadow-2xl transition-all duration-500"
   >
@@ -167,10 +194,10 @@ const removeFile = (e) => {
               <EyeOff v-else class="w-5 h-5 text-white/60" />
             </span>
             <p
-              v-if="errors.confirmPassword"
+              v-if="errors.confirm_password"
               class="mt-1 ml-1 text-sm font-bold text-red-400"
             >
-              {{ errors.confirmPassword }}
+              {{ errors.confirm_password }}
             </p>
           </div>
         </div>
@@ -354,6 +381,8 @@ const removeFile = (e) => {
 
       <div class="flex gap-4 justify-end pt-8 border-t border-white/5">
         <button
+          type="button"
+          @click="resetForm"
           class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
         >
           <RefreshCcw

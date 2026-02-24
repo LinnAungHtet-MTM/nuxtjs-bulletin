@@ -42,7 +42,7 @@ export const useLoginForm = () => {
       $setAccessToken(res.data.access_token);
       toast.success(res.message);
       navigateTo("/posts");
-    } catch (err: any) {
+    } catch (err) {
       handleValidationErrors(err, setErrors);
     } finally {
       isLoading.value = false;
@@ -86,7 +86,7 @@ export const useForgotPasswordForm = () => {
         },
       );
       toast.success(response.message);
-    } catch (err: any) {
+    } catch (err) {
       handleValidationErrors(err, setErrors);
     } finally {
       isLoading.value = false;
@@ -137,7 +137,7 @@ export const useResetPasswordForm = () => {
       );
       toast.success(response.message);
       navigateTo("/");
-    } catch (err: any) {
+    } catch (err) {
       handleValidationErrors(err, setErrors);
     } finally {
       isLoading.value = false;

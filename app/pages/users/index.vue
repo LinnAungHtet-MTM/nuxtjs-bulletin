@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePageMeta({
   middleware: "auth",
+  roles: [roles.admin],
 });
 import dayjs from "dayjs";
 import {
@@ -16,7 +17,9 @@ import {
   Undo2,
 } from "lucide-vue-next";
 import { useToast } from "vue-toastification";
-import type { ApiResponse, UserResponse } from "~/types/authType";
+import Userdetaildialog from "~/components/userdetaildialog.vue";
+import { roles } from "~/constants/constant";
+import type { ApiResponse, User, UserResponse } from "~/types/authType";
 const { $api } = useNuxtApp();
 
 const page = ref(1);
@@ -50,8 +53,8 @@ const openEndDatePicker = () => {
 const currentPageIds = computed(
   () =>
     users.value?.data
-      ?.filter((user: any) => user.id !== loginUser?.value?.id)
-      .map((user: any) => user.id) || [],
+      ?.filter((user: User) => user.id !== loginUser?.value?.id)
+      .map((user: User) => user.id) || [],
 );
 
 const isAllChecked = computed(() => {
@@ -87,7 +90,7 @@ const handleRowCheck = (id: number, event: Event) => {
 
 const selectedUsersData = computed(
   () =>
-    users.value?.data?.filter((user: any) =>
+    users.value?.data?.filter((user: User) =>
       selectedIds.value.includes(user.id),
     ) || [],
 );
@@ -95,7 +98,7 @@ const selectedUsersData = computed(
 const isAllLocked = computed(
   () =>
     selectedUsersData.value.length > 0 &&
-    selectedUsersData.value.every((user: any) => user.lock_flg),
+    selectedUsersData.value.every((user: User) => user.lock_flg),
 );
 
 const actionLabel = computed(() => (isAllLocked.value ? "Unlock" : "Lock"));
@@ -140,7 +143,7 @@ const handleDeleteAction = async () => {
 const handleUserDetail = async (userId: number) => {
   try {
     showDetailModal.value = true;
-    const res = await $api<any>(`/api/users/${userId}`);
+    const res = await $api<UserResponse>(`/api/users/${userId}`);
     userDetail.value = res.data;
   } catch (error) {
     console.error(error);
@@ -354,13 +357,17 @@ onMounted(() => {
       </button>
     </div>
 
-    <Deletedialog v-model="showDeleteModal" @confirm="handleDeleteAction" />
+    <Deletedialog
+      v-model="showDeleteModal"
+      content="users"
+      @confirm="handleDeleteAction"
+    />
     <Lockdialog
       v-model="showLockModal"
       :actionLabel="actionLabel"
       @confirm="handleLockAction"
     />
-    <Detaildialog v-model="showDetailModal" :userDetail="userDetail" />
+    <Userdetaildialog v-model="showDetailModal" :userDetail="userDetail" />
 
     <h1 class="text-2xl tracking-widest font-bold text-white/80 mb-5">
       User List
@@ -507,7 +514,7 @@ onMounted(() => {
             <td class="px-6 py-4">
               <div class="flex justify-center">
                 <NuxtLink
-                  to=""
+                  :to="`/users/${user.id}/change-password`"
                   class="text-white/80 hover:text-white transition-colors cursor-pointer"
                 >
                   <Settings class="w-5 h-5" />

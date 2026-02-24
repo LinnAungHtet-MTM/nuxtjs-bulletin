@@ -5,7 +5,7 @@ import { computed } from "vue";
 
 const props = defineProps({
   modelValue: Boolean,
-  userDetail: {
+  postDetail: {
     type: Object,
     default: () => ({}),
   },
@@ -17,23 +17,18 @@ const close = () => {
   emits("update:modelValue", false);
 };
 
-const userDetails = computed(() => ({
-  Name: props.userDetail?.name ?? "",
-  Role: props.userDetail?.role ? "Admin" : "User",
-  Email: props.userDetail?.email ?? "",
-  Phone: props.userDetail?.phone ?? "",
-  "Date of Birth": props.userDetail?.dob
-    ? dayjs(props.userDetail?.dob).format("DD/MM/YYYY")
+const postDetails = computed(() => ({
+  Name: props.postDetail?.title ?? "",
+  Description: props.postDetail?.description ?? "",
+  Status: props.postDetail?.status ? "Active" : "Inactive",
+  "Created Date": props.postDetail?.created_at
+    ? dayjs(props.postDetail?.created_at).format("DD/MM/YYYY")
     : "",
-  Address: props.userDetail?.address ?? "",
-  "Created Date": props.userDetail?.created_at
-    ? dayjs(props.userDetail?.created_at).format("DD/MM/YYYY")
+  "Created User": props.postDetail?.created_user ?? "",
+  "Updated Date": props.postDetail?.updated_at
+    ? dayjs(props.postDetail?.updated_at).format("DD/MM/YYYY")
     : "",
-  "Created User": props.userDetail?.created_user ?? "",
-  "Updated Date": props.userDetail?.updated_at
-    ? dayjs(props.userDetail?.updated_at).format("DD/MM/YYYY")
-    : "",
-  "Updated User": props.userDetail?.updated_user ?? "",
+  "Updated User": props.postDetail?.updated_user ?? "",
 }));
 </script>
 
@@ -54,20 +49,13 @@ const userDetails = computed(() => ({
         <h3
           class="text-xl font-bold text-white mb-5 uppercase tracking-[0.3em]"
         >
-          User Detail
+          Post Detail
         </h3>
-
-        <div class="relative inline-block">
-          <img
-            :src="props.userDetail.profile_path || '/user.jpg'"
-            class="w-24 h-24 rounded-full border border-white/20 object-cover flex-shrink-0"
-          />
-        </div>
       </div>
 
       <div class="space-y-4 px-4 mb-5">
         <div
-          v-for="(val, label) in userDetails"
+          v-for="(val, label) in postDetails"
           :key="label"
           class="grid grid-cols-[140px_1fr] items-baseline gap-5"
         >

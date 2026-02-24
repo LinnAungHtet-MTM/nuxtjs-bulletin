@@ -3,6 +3,7 @@ import { Trash2, Undo2 } from "lucide-vue-next";
 
 const props = defineProps({
   modelValue: Boolean,
+  content: String
 });
 
 const emits = defineEmits(["update:modelValue", "confirm"]);
@@ -30,12 +31,12 @@ const confirmAction = () => {
       class="relative bg-white/5 backdrop-blur-2xl border border-white/20 rounded-2xl p-8 w-full max-w-[400px] shadow-2xl"
     >
       <h3
-        class="text-xl font-bold text-white/80 mb-3 text-center tracking-wide"
+        class="text-xl font-bold text-white/80 mb-3 text-center tracking-wide capitalize"
       >
-        Delete Users
+        Delete {{ content }}
       </h3>
       <p class="text-white/60 text-md mb-8 text-center">
-        Do you want to delete the selected users?
+        Do you want to delete the selected {{ content }}?
       </p>
 
       <div class="flex gap-4 justify-center">

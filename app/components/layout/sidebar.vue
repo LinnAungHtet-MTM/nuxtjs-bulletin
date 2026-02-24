@@ -10,12 +10,14 @@ import {
   UserRoundPen,
 } from "lucide-vue-next";
 import { computed, type CSSProperties } from "vue";
+import Logoutdialog from "../logoutdialog.vue";
 
-const { $api } = useNuxtApp();
+const { $api, $getAccessToken } = useNuxtApp();
 
 const isOpen = ref(false);
 const dropdownRef = ref<HTMLElement | null>(null);
 const loginUser = ref<any>(null);
+const showLogoutModal = ref(false);
 
 const toggleMenu = () => {
   isOpen.value = !isOpen.value;
@@ -88,7 +90,7 @@ const desktopStyle = computed<CSSProperties>(() => {
 
       <nav class="flex-1 px-4 space-y-3">
         <NuxtLink
-          to=""
+          to="/posts"
           class="flex items-center justify-center lg:justify-start px-4 py-2 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all group"
         >
           <StickyNote
@@ -98,7 +100,7 @@ const desktopStyle = computed<CSSProperties>(() => {
         </NuxtLink>
 
         <NuxtLink
-          to=""
+          to="/posts/create"
           class="flex items-center justify-center lg:justify-start px-4 py-2 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all group"
         >
           <StickyNote
@@ -108,6 +110,7 @@ const desktopStyle = computed<CSSProperties>(() => {
         </NuxtLink>
 
         <NuxtLink
+          v-if="!loginUser?.data?.role"
           to="/users"
           class="flex items-center justify-center lg:justify-start px-4 py-2 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all group"
         >
@@ -118,6 +121,7 @@ const desktopStyle = computed<CSSProperties>(() => {
         </NuxtLink>
 
         <NuxtLink
+          v-if="!loginUser?.data?.role"
           to="/users/create"
           class="flex items-center justify-center lg:justify-start px-4 py-2 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all group"
         >
@@ -132,7 +136,7 @@ const desktopStyle = computed<CSSProperties>(() => {
         ref="dropdownRef"
         class="mt-auto border-t border-white/20 p-4 relative"
       >
-        <Teleport to="body">
+        <Teleport v-if="$getAccessToken()" to="body">
           <transition
             enter-active-class="transition duration-200 ease-out"
             enter-from-class="opacity-0 translate-y-2 lg:translate-x-2 lg:scale-95"
@@ -159,13 +163,13 @@ const desktopStyle = computed<CSSProperties>(() => {
                     <span class="text-sm font-medium">My Profile</span>
                   </NuxtLink>
 
-                  <NuxtLink
-                    to=""
+                  <p
+                    @click="showLogoutModal = true"
                     class="flex items-center cursor-pointer px-4 py-2.5 text-red-400 hover:bg-red-500/10 rounded-xl transition-all group"
                   >
                     <LogOut class="w-4 h-4 mr-3" />
                     <span class="text-sm font-medium">Sign Out</span>
-                  </NuxtLink>
+                  </p>
 
                   <div class="h-px bg-white/10 mx-2 my-1.5"></div>
 
@@ -197,10 +201,11 @@ const desktopStyle = computed<CSSProperties>(() => {
               v-show="isSidebarOpen"
               class="ml-3 text-sm font-medium text-white/80 truncate hidden lg:block"
             >
-              {{ loginUser?.data?.name }}
+              {{ loginUser?.data?.name ? loginUser.data.name : "Guest" }}
             </span>
           </div>
           <ChevronsUpDown
+            v-if="$getAccessToken()"
             v-show="isSidebarOpen"
             class="w-4 h-4 text-white/40 hidden lg:block"
           />
@@ -208,6 +213,7 @@ const desktopStyle = computed<CSSProperties>(() => {
       </div>
     </div>
   </aside>
+  <Logoutdialog v-model="showLogoutModal" />
 </template>
 
 <style></style>
