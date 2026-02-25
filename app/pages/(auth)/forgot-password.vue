@@ -1,4 +1,8 @@
 <script lang="ts" setup>
+definePageMeta({
+  layout: "auth",
+  middleware: "guest",
+});
 import { ChevronLeft, Loader, LockIcon, Mail } from "lucide-vue-next";
 const { fields, errors, onSubmit, isLoading } = useForgotPasswordForm();
 

@@ -1,6 +1,13 @@
 <script setup>
 import { ref } from "vue";
-import { ChevronDown, CloudUpload, RefreshCcw, Save, X } from "lucide-vue-next";
+import {
+  ChevronDown,
+  CloudUpload,
+  Loader,
+  RefreshCcw,
+  Save,
+  X,
+} from "lucide-vue-next";
 
 const loginUser = ref(null);
 const userId = computed(() => loginUser.value?.id);
@@ -16,7 +23,7 @@ const {
   processFile,
   removeFile,
   handleReset,
-} = useUpdateUserForm(userId);
+} = useUpdateUserForm(userId, "profile");
 
 const isDragging = ref(false);
 
@@ -74,7 +81,7 @@ onMounted(async () => {
               type="text"
               v-model="name"
               placeholder="Enter Username"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 shadow-lg transition-all duration-300 group-hover:bg-white/10"
             />
             <p
               v-if="errors.name"
@@ -98,7 +105,7 @@ onMounted(async () => {
               type="text"
               v-model="email"
               placeholder="user@example.com"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 shadow-lg transition-all duration-300 group-hover:bg-white/10"
             />
             <p
               v-if="errors.email"
@@ -122,7 +129,7 @@ onMounted(async () => {
               type="text"
               v-model="phone"
               placeholder="09xxxxxxxxx"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 shadow-lg transition-all duration-300 group-hover:bg-white/10"
             />
             <p
               v-if="errors.phone"
@@ -146,7 +153,7 @@ onMounted(async () => {
               type="text"
               v-model="address"
               placeholder="Address"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 shadow-lg transition-all duration-300 group-hover:bg-white/10"
             />
             <p
               v-if="errors.address"
@@ -170,7 +177,7 @@ onMounted(async () => {
               v-model="dob"
               ref="startDateInput"
               @click="$refs.startDateInput.showPicker()"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10 cursor-pointer scheme-dark"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 shadow-lg transition-all duration-300 group-hover:bg-white/10 cursor-pointer scheme-dark"
             />
             <p
               v-if="errors.dob"
@@ -193,8 +200,14 @@ onMounted(async () => {
 
           <div class="relative group">
             <select
+              :disabled="loginUser?.role"
               v-model="role"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10 appearance-none cursor-pointer scheme-dark"
+              :class="[
+                'w-full rounded-2xl px-5 py-3 text-sm transition-all duration-300 appearance-none shadow-lg hover:shadow-xl',
+                loginUser?.role
+                  ? 'bg-gray-600/30 border border-gray-500/30 text-gray-400 cursor-not-allowed opacity-70'
+                  : 'bg-white/5 border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 hover:bg-white/10 cursor-pointer',
+              ]"
             >
               <option value="" class="bg-[#2d2438] text-white/40">
                 Select Role
@@ -226,7 +239,7 @@ onMounted(async () => {
           @dragleave.prevent="isDragging = false"
           @drop.prevent="handleDrop"
           :class="[
-            'relative min-h-[180px] rounded-4xl border-2 border-dashed transition-all duration-500 flex flex-col items-center justify-center p-6',
+            'relative min-h-[180px] rounded-4xl border-2 border-dashed transition-all duration-500 flex flex-col items-center justify-center p-6 shadow-lg',
             isDragging
               ? 'border-indigo-400 bg-indigo-500/10'
               : 'border-white/10 bg-white/5 hover:bg-white/10',
@@ -290,7 +303,7 @@ onMounted(async () => {
         <button
           type="button"
           @click="handleReset"
-          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
+          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white hover:text-white hover:bg-white/10 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
         >
           <RefreshCcw
             class="w-4 h-4 mr-2 group-hover:-rotate-45 transition-transform duration-500"
@@ -300,15 +313,18 @@ onMounted(async () => {
           >
         </button>
         <button
+          :disabled="isLoading"
           type="submit"
-          class="group flex items-center justify-center px-8 py-2 rounded-lg bg-indigo-500/30 border border-indigo-500/30 text-indigo-300 hover:text-white hover:bg-indigo-500/20 hover:border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.05)] hover:shadow-[0_0_20px_rgba(99,102,241,0.15)] transition-all duration-300 cursor-pointer"
+          class="group flex items-center justify-center px-8 py-2 rounded-lg bg-emerald-500/30 border border-emerald-500/30 text-white hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
         >
+          <Loader v-if="isLoading" class="h-4 w-4 mr-2 animate-spin" />
           <Save
+            v-if="!isLoading"
             class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform duration-300"
           />
-          <span class="text-[11px] font-bold uppercase tracking-[0.2em]"
-            >Update</span
-          >
+          <span class="text-[11px] font-bold uppercase tracking-[0.2em]">{{
+            isLoading ? "Updating..." : "Update"
+          }}</span>
         </button>
       </div>
     </form>

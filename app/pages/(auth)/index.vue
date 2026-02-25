@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePageMeta({
   layout: "auth",
+  middleware: "guest",
 });
 import { Eye, EyeOff, Loader, Lock, Mail } from "lucide-vue-next";
 const { fields, errors, onSubmit, isLoading } = useLoginForm();

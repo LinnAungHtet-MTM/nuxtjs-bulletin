@@ -110,6 +110,7 @@ export const useCreateUserForm = () => {
 // Update User Form
 export const useUpdateUserForm = (
   userId: Ref<number | undefined> | ComputedRef<number | undefined>,
+  type: string,
 ) => {
   const imagePreview = ref<string | null>(null);
   const fileName = ref<string>("");
@@ -132,7 +133,14 @@ export const useUpdateUserForm = (
     });
 
   const fetchUserDetail = async (id: number) => {
-    const res = await $api<UserResponse>(`/api/users/${id}`);
+    let res;
+    if (type === "userEdit") {
+      res = await $api<UserResponse>(`/api/users/${id}`);
+    } else if (type === "profile") {
+      res = await $api<UserResponse>(`/api/login_user`);
+    }
+
+    if (!res) return;
 
     const formattedData = {
       name: res.data.name ?? "",
@@ -386,7 +394,7 @@ export const useEditPostForm = (postId: Ref<number | undefined>) => {
 
 // Post Upload CSV
 export const useUploadPostCsv = () => {
-  const { handleSubmit, defineField, errors, resetForm, setValues } =
+  const { handleSubmit, defineField, errors, resetForm } =
     useForm<PostCsvImportForm>({
       validationSchema: toTypedSchema(PostCsvImportSchema),
       initialValues: {
@@ -399,10 +407,12 @@ export const useUploadPostCsv = () => {
   };
 
   const toast = useToast();
+  const isLoading = ref(false);
   const { $api } = useNuxtApp();
 
   const onSubmit = handleSubmit(async (data, { setErrors }) => {
     try {
+      isLoading.value = true;
       if (!data.file || !data.file.length) return;
       const formData = new FormData();
       formData.append("file", data.file[0]);
@@ -415,6 +425,8 @@ export const useUploadPostCsv = () => {
       navigateTo("/posts");
     } catch (err) {
       handleValidationErrors(err, setErrors);
+    } finally {
+      isLoading.value = false;
     }
   });
 
@@ -423,6 +435,7 @@ export const useUploadPostCsv = () => {
     errors,
     onSubmit,
     resetForm,
+    isLoading,
   };
 };
 

@@ -1,6 +1,8 @@
 <script setup>
-import { ref } from "vue";
-import { ArrowLeft, RefreshCcw, Save } from "lucide-vue-next";
+definePageMeta({
+  middleware: "auth",
+});
+import { ArrowLeft, Loader, RefreshCcw, Save } from "lucide-vue-next";
 const route = useRoute();
 const postId = computed(() => Number(route.params.id));
 const { fields, errors, onSubmit, isLoading, handleReset } =
@@ -57,7 +59,7 @@ const [status] = fields.status;
               type="text"
               v-model="title"
               placeholder="Enter Title"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 shadow-lg transition-all duration-300 group-hover:bg-white/10"
             />
             <p
               v-if="errors.title"
@@ -81,7 +83,7 @@ const [status] = fields.status;
               v-model="description"
               rows="4"
               placeholder="Enter Description"
-              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all duration-300 group-hover:bg-white/10"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 shadow-lg transition-all duration-300 group-hover:bg-white/10"
             ></textarea>
             <p
               v-if="errors.description"
@@ -123,7 +125,7 @@ const [status] = fields.status;
         <button
           type="button"
           @click="handleReset"
-          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
+          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white hover:text-white hover:bg-white/10 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
         >
           <RefreshCcw
             class="w-4 h-4 mr-2 group-hover:-rotate-45 transition-transform duration-500"
@@ -133,15 +135,18 @@ const [status] = fields.status;
           >
         </button>
         <button
+          :disabled="isLoading"
           type="submit"
-          class="group flex items-center justify-center px-8 py-2 rounded-lg bg-indigo-500/30 border border-indigo-500/30 text-indigo-300 hover:text-white hover:bg-indigo-500/20 hover:border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.05)] hover:shadow-[0_0_20px_rgba(99,102,241,0.15)] transition-all duration-300 cursor-pointer"
+          class="group flex items-center justify-center px-8 py-2 rounded-lg bg-emerald-500/30 border border-emerald-500/30 text-white hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
         >
+          <Loader v-if="isLoading" class="h-4 w-4 mr-2 animate-spin" />
           <Save
+            v-if="!isLoading"
             class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform duration-300"
           />
-          <span class="text-[11px] font-bold uppercase tracking-[0.2em]"
-            >Save</span
-          >
+          <span class="text-[11px] font-bold uppercase tracking-[0.2em]">{{
+            isLoading ? "Updating..." : "Update"
+          }}</span>
         </button>
       </div>
     </form>

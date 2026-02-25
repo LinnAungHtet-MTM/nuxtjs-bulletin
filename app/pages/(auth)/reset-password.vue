@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import { Eye, EyeOff, Loader, Lock, LockIcon, Mail } from "lucide-vue-next";
+definePageMeta({
+  layout: "auth",
+  middleware: "guest",
+});
+import { Eye, EyeOff, Loader, Lock, LockIcon } from "lucide-vue-next";
 const { fields, errors, onSubmit, isLoading } = useResetPasswordForm();
 const { showPassword, togglePassword } = useTogglePassword();
 const { showConfirmPassword, toggleConfirmPassword } =

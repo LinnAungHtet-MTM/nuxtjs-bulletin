@@ -5,11 +5,12 @@ definePageMeta({
 import {
   ArrowLeft,
   FolderPlus,
+  Loader,
   RefreshCcw,
   Undo2,
   UploadCloud,
 } from "lucide-vue-next";
-const { fields, errors, onSubmit, resetForm } = useUploadPostCsv();
+const { fields, errors, onSubmit, resetForm, isLoading } = useUploadPostCsv();
 const [fileValue] = fields.file;
 const router = useRouter();
 
@@ -66,7 +67,7 @@ const handleFileChange = (e: Event) => {
 
           <div class="relative group">
             <div
-              class="relative w-full min-h-[160px] flex flex-col items-center justify-center border-2 border-dashed border-white/10 rounded-2xl bg-white/5 hover:bg-white/10 hover:border-indigo-500/40 transition-all duration-500 cursor-pointer overflow-hidden group"
+              class="relative w-full min-h-[160px] flex flex-col items-center justify-center border-2 border-dashed border-white/10 rounded-2xl bg-white/5 hover:bg-white/10 hover:border-indigo-500/40 shadow-lg transition-all duration-500 cursor-pointer overflow-hidden group"
             >
               <input
                 type="file"
@@ -123,7 +124,7 @@ const handleFileChange = (e: Event) => {
         <button
           type="button"
           @click="resetForm()"
-          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
+          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white hover:text-white hover:bg-white/10 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
         >
           <RefreshCcw
             class="w-4 h-4 mr-2 group-hover:-rotate-45 transition-transform duration-500"
@@ -134,15 +135,18 @@ const handleFileChange = (e: Event) => {
         </button>
 
         <button
+          :disabled="isLoading"
           type="submit"
-          class="group flex items-center justify-center px-8 py-2 rounded-lg bg-indigo-500/30 border border-indigo-500/30 text-indigo-300 hover:text-white hover:bg-indigo-500/20 hover:border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.1)] hover:shadow-[0_0_20px_rgba(99,102,241,0.2)] transition-all duration-300 cursor-pointer"
+          class="group flex items-center justify-center px-8 py-2 rounded-lg bg-emerald-500/30 border border-emerald-500/30 text-white hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
         >
+          <Loader v-if="isLoading" class="h-4 w-4 mr-2 animate-spin" />
           <FolderPlus
+            v-if="!isLoading"
             class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform duration-300"
           />
-          <span class="text-[11px] font-bold uppercase tracking-[0.2em]"
-            >Upload</span
-          >
+          <span class="text-[11px] font-bold uppercase tracking-[0.2em]">{{
+            isLoading ? "Uploading..." : "Upload"
+          }}</span>
         </button>
       </div>
     </form>

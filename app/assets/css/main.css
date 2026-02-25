@@ -2,7 +2,6 @@
 
 body {
   background:
-    radial-gradient(circle at bottom right, #9aa3b2 0%, transparent 55%),
     radial-gradient(circle at top left, #2b0f3a 0%, transparent 55%),
     linear-gradient(135deg, #2b0f3a, #4b1126, #1c2f5a);
 }

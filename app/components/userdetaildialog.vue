@@ -86,7 +86,7 @@ const userDetails = computed(() => ({
       <div class="flex justify-center border-t border-white/5 pt-6">
         <button
           @click="close"
-          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
+          class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white/80 hover:text-white hover:bg-white/10 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
         >
           <Undo2
             class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform duration-500"

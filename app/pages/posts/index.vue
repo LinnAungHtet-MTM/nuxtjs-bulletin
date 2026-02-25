@@ -34,6 +34,7 @@ const postDetail = ref({});
 const toast = useToast();
 const selectedIds = ref<number[]>([]);
 const loginUser = ref<any>(null);
+const isLoading = ref(false);
 
 const openStartDatePicker = () => {
   startDateInput.value?.showPicker();
@@ -132,7 +133,19 @@ const fetchSearchPosts = async () => {
 };
 
 const fetchPosts = async () => {
-  posts.value = await $api("/api/posts");
+  try {
+    isLoading.value = true;
+    posts.value = await $api("/api/posts", {
+      params: {
+        page: page.value,
+        per_page: per_page.value,
+      },
+    });
+  } catch (err) {
+    console.error(err);
+  } finally {
+    isLoading.value = false;
+  }
 };
 
 const fetchLoginUser = async () => {
@@ -189,7 +202,7 @@ onMounted(() => {
             v-model="postName"
             type="text"
             placeholder="Enter Post Name"
-            class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2.5 focus:outline-none transition-all placeholder:text-white/40"
+            class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2.5 focus:outline-none transition-all placeholder:text-white/40 shadow-lg"
           />
         </div>
 
@@ -199,7 +212,7 @@ onMounted(() => {
             v-model="description"
             type="email"
             placeholder="Enter Post Description"
-            class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2.5 focus:outline-none transition-all placeholder:text-white/40"
+            class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2.5 focus:outline-none transition-all placeholder:text-white/40 shadow-lg"
           />
         </div>
 
@@ -209,7 +222,7 @@ onMounted(() => {
           <div class="relative">
             <select
               v-model="status"
-              class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 focus:outline-none transition-all text-white appearance-none cursor-pointer hover:bg-black/50"
+              class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2.5 focus:outline-none transition-all text-white appearance-none cursor-pointer hover:bg-black/50 shadow-lg"
             >
               <option value="" class="bg-[#1a1625] text-white/60">
                 Select Status
@@ -235,7 +248,7 @@ onMounted(() => {
               type="date"
               ref="startDateInput"
               @click="openStartDatePicker"
-              class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white/80 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all cursor-pointer scheme-dark"
+              class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white/80 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all cursor-pointer shadow-lg scheme-dark"
             />
             <div
               class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-white/20 group-hover:text-white/40 transition-colors"
@@ -248,7 +261,7 @@ onMounted(() => {
         <div class="flex items-end gap-4 mt-4">
           <button
             @click="handleReset"
-            class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white/80 hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
+            class="group flex items-center justify-center px-5 py-2 rounded-lg bg-white/5 border border-white/5 text-white hover:text-white hover:bg-white/10 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
           >
             <RefreshCcw
               class="w-4 h-4 mr-2 group-hover:-rotate-45 transition-transform duration-500"
@@ -260,7 +273,7 @@ onMounted(() => {
 
           <button
             @click="handleSearch"
-            class="group flex items-center justify-center px-8 py-2 rounded-lg bg-indigo-500/5 border border-indigo-500/20 text-indigo-400 hover:text-white hover:bg-indigo-500/20 hover:border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.05)] hover:shadow-[0_0_20px_rgba(99,102,241,0.15)] transition-all duration-300 cursor-pointer"
+            class="group flex items-center justify-center px-5 py-2 rounded-lg bg-emerald-500/30 border border-emerald-500/30 text-white hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
           >
             <Search
               class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform duration-300"
@@ -276,7 +289,7 @@ onMounted(() => {
     <div class="flex gap-3 mb-6">
       <NuxtLink
         to="/posts/create"
-        class="group flex items-center px-4 py-2 rounded-xl transition-all duration-300 bg-emerald-500/5 border border-emerald-500/20 text-emerald-400/80 hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.05)] hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] cursor-pointer"
+        class="group flex items-center px-4 py-2 rounded-xl transition-all duration-300 bg-emerald-500/5 border border-emerald-500/20 text-emerald-400/80 hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-lg hover:shadow-xl cursor-pointer"
       >
         <ClipboardPlus
           class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform"
@@ -290,7 +303,7 @@ onMounted(() => {
         to="/posts/upload"
         type="button"
         @click="showLockModal = true"
-        class="group flex items-center px-4 py-2 rounded-xl transition-all duration-300 bg-emerald-500/5 border border-emerald-500/20 text-emerald-400/80 hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.05)] hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] cursor-pointer"
+        class="group flex items-center px-4 py-2 rounded-xl transition-all duration-300 bg-emerald-500/5 border border-emerald-500/20 text-emerald-400/80 hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-lg hover:shadow-xl cursor-pointer"
       >
         <FolderPlus
           class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform"
@@ -307,7 +320,7 @@ onMounted(() => {
         :class="[
           'group flex items-center px-4 py-2 rounded-xl transition-all duration-300',
           selectedIds.length
-            ? 'bg-emerald-500/5 border border-emerald-500/20 text-emerald-400/80 hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.05)] hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] cursor-pointer'
+            ? 'bg-emerald-500/5 border border-emerald-500/20 text-emerald-400/80 hover:text-white hover:bg-emerald-500/20 hover:border-emerald-500/50 shadow-lg hover:shadow-xl cursor-pointer'
             : 'bg-gray-500/10 border border-gray-500 text-gray-300 cursor-not-allowed opacity-60',
         ]"
       >
@@ -327,7 +340,7 @@ onMounted(() => {
         :class="[
           'group flex items-center px-4 py-2 rounded-xl transition-all duration-300',
           selectedIds.length
-            ? 'bg-red-500/5 border border-red-500/20 text-red-400/80 cursor-pointer hover:text-white hover:bg-red-500/25 hover:border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.05)] hover:shadow-[0_0_20px_rgba(239,68,68,0.15)'
+            ? 'bg-red-500/5 border border-red-500/20 text-red-400/80 cursor-pointer hover:text-white hover:bg-red-500/25 hover:border-red-500/50 shadow-lg hover:shadow-xl'
             : 'bg-gray-500/10 border border-gray-500 text-gray-300 cursor-not-allowed opacity-60',
         ]"
       >
@@ -430,8 +443,39 @@ onMounted(() => {
         </thead>
 
         <tbody class="divide-y divide-white/5">
+          <template v-if="isLoading">
+            <tr v-for="i in 5" :key="i" class="animate-pulse">
+              <td class="px-6 py-4">
+                <div
+                  class="h-4 w-4 bg-white/10 rounded border border-white/5"
+                ></div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="h-3 w-8 bg-white/10 rounded"></div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="h-3 w-40 bg-white/10 rounded"></div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="h-3 w-56 bg-white/10 rounded"></div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="h-6 w-16 bg-white/10 rounded-md"></div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="h-3 w-24 bg-white/10 rounded"></div>
+              </td>
+              <td v-if="$getAccessToken()" class="px-6 py-4 text-center">
+                <div class="flex justify-center">
+                  <div class="h-5 w-5 bg-white/10 rounded-full"></div>
+                </div>
+              </td>
+            </tr>
+          </template>
           <tr
-            v-for="post in posts?.data"
+            v-else-if="posts?.data?.length > 0"
+            v-for="post in posts.data"
+            :key="post.id"
             class="group hover:bg-white/4 transition-all duration-300"
           >
             <td class="px-6 py-4">
@@ -479,6 +523,35 @@ onMounted(() => {
                 >
                   <Edit class="w-5 h-5" />
                 </NuxtLink>
+              </div>
+            </td>
+          </tr>
+          <tr v-else>
+            <td :colspan="$getAccessToken() ? 7 : 6" class="px-6 py-16">
+              <div
+                class="flex flex-col items-center justify-center text-center"
+              >
+                <div class="p-4 rounded-full bg-white/5 mb-4">
+                  <svg
+                    class="w-8 h-8 text-white/20"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                    />
+                  </svg>
+                </div>
+                <p class="text-white/60 text-sm font-medium tracking-wide">
+                  No posts available at the moment
+                </p>
+                <p class="text-white/40 text-xs mt-1">
+                  Try creating a new post to see it here.
+                </p>
               </div>
             </td>
           </tr>
