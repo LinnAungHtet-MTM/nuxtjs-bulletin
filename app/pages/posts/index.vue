@@ -485,11 +485,16 @@ onMounted(() => {
               {{ post.id }}
             </td>
 
-            <td @click="handlePostDetail(post.id)" class="px-6 py-4">
-              <span
-                class="text-sm font-medium text-blue-400 cursor-pointer underline"
-                >{{ post.title }}</span
-              >
+            <td
+              @click="$getAccessToken() && handlePostDetail(post.id)"
+              :class="[
+                'px-6 py-4',
+                $getAccessToken() ? 'cursor-pointer' : 'cursor-not-allowed',
+              ]"
+            >
+              <span class="text-sm font-medium text-blue-400 underline">{{
+                post.title
+              }}</span>
             </td>
 
             <td class="px-6 py-4">

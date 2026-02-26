@@ -4,6 +4,7 @@ definePageMeta({
 })
 import { ref } from "vue";
 import {
+  ArrowLeft,
   ChevronDown,
   CloudUpload,
   Loader,
@@ -14,6 +15,7 @@ import {
 
 const loginUser = useState("login_user", () => null);
 const userId = computed(() => loginUser.value?.data?.id);
+const router = useRouter();
 
 const {
   fields,
@@ -51,6 +53,26 @@ const handleDrop = (e) => {
 </script>
 
 <template>
+  <div class="max-w-4xl mx-auto flex justify-end mb-6">
+    <button
+      @click="router.back()"
+      class="group relative flex items-center gap-3 px-4 py-2 rounded-xl cursor-pointer text-white/50 hover:text-white transition-all duration-300 hover:bg-white/5"
+    >
+      <div class="relative overflow-hidden">
+        <ArrowLeft
+          class="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-1"
+        />
+      </div>
+
+      <div class="flex flex-col items-start">
+        <span
+          class="text-[10px] font-black uppercase tracking-[0.3em] leading-none"
+        >
+          Go Back
+        </span>
+      </div>
+    </button>
+  </div>
   <div
     class="max-w-4xl mx-auto bg-white/5 backdrop-blur-sm border border-white/20 rounded-2xl p-10 shadow-2xl transition-all duration-500"
   >
