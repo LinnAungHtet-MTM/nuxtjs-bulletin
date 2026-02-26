@@ -107,7 +107,7 @@ const handleDownload = async () => {
   a.href = url;
   a.download = "posts.csv";
   a.click();
-
+  selectedIds.value = [];
   window.URL.revokeObjectURL(url);
 };
 
@@ -250,11 +250,6 @@ onMounted(() => {
               @click="openStartDatePicker"
               class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white/80 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all cursor-pointer shadow-lg scheme-dark"
             />
-            <div
-              class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-white/20 group-hover:text-white/40 transition-colors"
-            >
-              <CalendarIcon class="w-4 h-4" />
-            </div>
           </div>
         </div>
 

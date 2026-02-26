@@ -72,19 +72,17 @@ export const useForgotPasswordForm = () => {
 
   const toast = useToast();
   const isLoading = ref(false);
+  const { $api } = useNuxtApp();
 
   const onSubmit = handleSubmit(async (data, { setErrors }) => {
     try {
       isLoading.value = true;
-      const response = await $fetch<ApiResponse>(
-        "http://localhost:5000/auth/forgot-password",
-        {
-          method: "POST",
-          body: {
-            email: data.email,
-          },
+      const response = await $api<ApiResponse>("/auth/forgot-password", {
+        method: "POST",
+        body: {
+          email: data.email,
         },
-      );
+      });
       toast.success(response.message);
     } catch (err) {
       handleValidationErrors(err, setErrors);
@@ -120,21 +118,19 @@ export const useResetPasswordForm = () => {
   const isLoading = ref(false);
   const route = useRoute();
   const token = route.query.token;
+  const { $api } = useNuxtApp();
 
   const onSubmit = handleSubmit(async (data, { setErrors }) => {
     try {
       isLoading.value = true;
-      const response = await $fetch<ApiResponse>(
-        "http://localhost:5000/auth/reset-password",
-        {
-          method: "POST",
-          body: {
-            token,
-            password: data.password,
-            confirm_password: data.confirm_password,
-          },
+      const response = await $api<ApiResponse>("/auth/reset-password", {
+        method: "POST",
+        body: {
+          token,
+          password: data.password,
+          confirm_password: data.confirm_password,
         },
-      );
+      });
       toast.success(response.message);
       navigateTo("/");
     } catch (err) {

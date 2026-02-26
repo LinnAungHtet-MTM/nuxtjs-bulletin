@@ -1,4 +1,7 @@
 <script setup>
+definePageMeta({
+  middleware: "auth",
+})
 import { ref } from "vue";
 import {
   ChevronDown,
@@ -9,9 +12,8 @@ import {
   X,
 } from "lucide-vue-next";
 
-const loginUser = ref(null);
-const userId = computed(() => loginUser.value?.id);
-const { $api } = useNuxtApp();
+const loginUser = useState("login_user", () => null);
+const userId = computed(() => loginUser.value?.data?.id);
 
 const {
   fields,
@@ -46,14 +48,6 @@ const handleDrop = (e) => {
   if (file) processFile(file);
 };
 
-onMounted(async () => {
-  try {
-    const res = await $api("/api/login_user");
-    loginUser.value = res?.data ?? null;
-  } catch (err) {
-    console.error(err);
-  }
-});
 </script>
 
 <template>
@@ -200,11 +194,11 @@ onMounted(async () => {
 
           <div class="relative group">
             <select
-              :disabled="loginUser?.role"
+              :disabled="loginUser?.data?.role"
               v-model="role"
               :class="[
                 'w-full rounded-2xl px-5 py-3 text-sm transition-all duration-300 appearance-none shadow-lg hover:shadow-xl',
-                loginUser?.role
+                loginUser?.data?.role
                   ? 'bg-gray-600/30 border border-gray-500/30 text-gray-400 cursor-not-allowed opacity-70'
                   : 'bg-white/5 border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 hover:bg-white/10 cursor-pointer',
               ]"

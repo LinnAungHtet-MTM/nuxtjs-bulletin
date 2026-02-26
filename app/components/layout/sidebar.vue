@@ -16,7 +16,7 @@ const { $api, $getAccessToken } = useNuxtApp();
 
 const isOpen = ref(false);
 const dropdownRef = ref<HTMLElement | null>(null);
-const loginUser = ref<any>(null);
+const loginUser = useState<any>("login_user", () => null);
 const showLogoutModal = ref(false);
 
 const toggleMenu = () => {
@@ -201,7 +201,7 @@ const desktopStyle = computed<CSSProperties>(() => {
               v-show="isSidebarOpen"
               class="ml-3 text-sm font-medium text-white/80 truncate hidden lg:block"
             >
-              {{ loginUser?.data?.name ? loginUser.data.name : "Guest" }}
+              {{ loginUser?.data?.name ?? "Guest" }}
             </span>
           </div>
           <ChevronsUpDown

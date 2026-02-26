@@ -38,7 +38,7 @@ export const useCreateUserForm = () => {
         name: "",
         email: "",
         password: "",
-        confirmPassword: "",
+        confirm_password: "",
         role: "",
         phone: "",
         dob: "",
@@ -51,7 +51,7 @@ export const useCreateUserForm = () => {
     name: defineField("name"),
     email: defineField("email"),
     password: defineField("password"),
-    confirmPassword: defineField("confirmPassword"),
+    confirm_password: defineField("confirm_password"),
     role: defineField("role"),
     phone: defineField("phone"),
     dob: defineField("dob"),
@@ -70,7 +70,7 @@ export const useCreateUserForm = () => {
       formData.append("name", data.name);
       formData.append("email", data.email);
       formData.append("password", data.password);
-      formData.append("confirm_password", data.confirmPassword);
+      formData.append("confirm_password", data.confirm_password);
       formData.append("role", data.role);
       if (data.phone) {
         formData.append("phone", data.phone);
@@ -117,6 +117,7 @@ export const useUpdateUserForm = (
   const originalUserData = ref<UpdateUserForm | null>(null);
   const originalProfilePath = ref<string | null>(null);
   const { $api } = useNuxtApp();
+  const loginUser = useState<any>("login_user");
 
   const { handleSubmit, defineField, errors, setValues, resetForm } =
     useForm<UpdateUserForm>({
@@ -229,6 +230,7 @@ export const useUpdateUserForm = (
         method: "PUT",
         body: formData,
       });
+      if (type === "profile") loginUser.value.data = res.data;
       toast.success(res.message);
       navigateTo("/users");
     } catch (err) {

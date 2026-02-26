@@ -270,11 +270,6 @@ onMounted(() => {
                 @click="openStartDatePicker"
                 class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white/80 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 shadow-lg transition-all cursor-pointer scheme-dark"
               />
-              <div
-                class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-white/20 group-hover:text-white/40 transition-colors"
-              >
-                <CalendarIcon class="w-4 h-4" />
-              </div>
             </div>
 
             <span class="text-white font-semibold">~</span>
@@ -287,11 +282,6 @@ onMounted(() => {
                 @click="openEndDatePicker"
                 class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 text-white/80 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 shadow-lg transition-all cursor-pointer scheme-dark"
               />
-              <div
-                class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-white/20 group-hover:text-white/40 transition-colors"
-              >
-                <CalendarIcon class="w-4 h-4" />
-              </div>
             </div>
           </div>
         </div>
@@ -507,7 +497,7 @@ onMounted(() => {
               <input
                 type="checkbox"
                 :checked="selectedIds.includes(user.id)"
-                :disabled="user.id === loginUser.id"
+                :disabled="user.id === loginUser?.id"
                 @change="handleRowCheck(user.id, $event)"
                 class="w-4 h-4 rounded border-white/20 bg-white/5 checked:bg-indigo-500 transition-all cursor-pointer accent-indigo-500"
               />
@@ -563,8 +553,17 @@ onMounted(() => {
             <td class="px-6 py-4">
               <div class="flex justify-center">
                 <NuxtLink
-                  :to="`/users/edit/${user.id}`"
-                  class="text-white/80 hover:text-white transition-colors cursor-pointer"
+                  :to="
+                    user.id == loginUser?.id
+                      ? undefined
+                      : `/users/edit/${user.id}`
+                  "
+                  :class="[
+                    'transition-colors',
+                    user.id == loginUser?.id
+                      ? 'text-white/30 cursor-not-allowed pointer-events-none'
+                      : 'text-white/80 hover:text-white cursor-pointer',
+                  ]"
                 >
                   <Edit class="w-5 h-5" />
                 </NuxtLink>

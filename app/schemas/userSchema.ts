@@ -11,7 +11,7 @@ export const createUserSchema = z.object({
     .min(1, "Email Address field is required")
     .email("Email Address field format is invalid"),
   password: z.string().min(1, "Password field is required"),
-  confirmPassword: z.string().min(1, "Confirm Password field is required"),
+  confirm_password: z.string().min(1, "Confirm Password field is required"),
   role: z.string().min(1, "Role field is required"),
   // phone validation
   phone: z

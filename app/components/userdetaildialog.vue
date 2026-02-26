@@ -19,7 +19,7 @@ const close = () => {
 
 const userDetails = computed(() => ({
   Name: props.userDetail?.name ?? "",
-  Role: props.userDetail?.role ? "Admin" : "User",
+  Role: props.userDetail?.role ? "User" : "Admin",
   Email: props.userDetail?.email ?? "",
   Phone: props.userDetail?.phone ?? "",
   "Date of Birth": props.userDetail?.dob

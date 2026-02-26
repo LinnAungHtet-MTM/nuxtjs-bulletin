@@ -2,14 +2,20 @@ import z from "zod";
 
 // Create Post Schema
 export const createPostSchema = z.object({
-  title: z.string().min(1, "Title field is required"),
+  title: z
+    .string()
+    .min(1, "Title field is required")
+    .max(255, "Title field must not be greater than 255"),
   description: z.string().min(1, "Description field is required"),
 });
 export type CreatePostForm = z.infer<typeof createPostSchema>;
 
 // Update Post Schema
 export const updatePostSchema = z.object({
-  title: z.string().min(1, "Title field is required"),
+  title: z
+    .string()
+    .min(1, "Title field is required")
+    .max(255, "Title field must not be greater than 255"),
   description: z.string().min(1, "Description field is required"),
   status: z.boolean(),
 });

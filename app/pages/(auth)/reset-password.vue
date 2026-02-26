@@ -12,13 +12,14 @@ const [password] = fields.password;
 const [confirm_password] = fields.confirm_password;
 const route = useRoute();
 const token = route.query.token;
+const { $api } = useNuxtApp();
 
 if (!token) {
   navigateTo("/");
 }
 
 try {
-  await $fetch("http://localhost:5000/auth/verify-reset-token", {
+  await $api("/auth/verify-reset-token", {
     params: { token },
   });
 } catch (err) {
